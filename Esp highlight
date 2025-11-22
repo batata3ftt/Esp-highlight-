@@ -1,0 +1,49 @@
+-- ESP Highlight Separado
+local function ESP_Highlight(on)
+    local CoreGui = game:GetService("CoreGui")
+    local Players = game:GetService("Players")
+    local lp = Players.LocalPlayer
+    
+    -- Criar pasta para organizar os highlights
+    local Storage = CoreGui:FindFirstChild("Highlight_Storage") or Instance.new("Folder", CoreGui)
+    Storage.Name = "Highlight_Storage"
+    
+    if not on then
+        -- Desativar todos os highlights
+        for _,v in pairs(Storage:GetChildren()) do 
+            if v:IsA("Highlight") then 
+                v:Destroy() 
+            end 
+        end
+        return
+    end
+    
+    -- Função para criar highlight
+    local function Highlight(plr)
+        local h = Instance.new("Highlight")
+        h.Name = plr.Name
+        h.FillColor = Color3.fromRGB(255,0,0)
+        h.FillTransparency = 0.5
+        h.OutlineColor = Color3.fromRGB(255,255,255)
+        h.OutlineTransparency = 0
+        h.Parent = Storage
+        
+        -- Conectar ao character
+        if plr.Character then 
+            h.Adornee = plr.Character 
+        end
+        plr.CharacterAdded:Connect(function(char) 
+            h.Adornee = char 
+        end)
+    end
+    
+    -- Aplicar para todos os jogadores
+    Players.PlayerAdded:Connect(Highlight)
+    for _,plr in ipairs(Players:GetPlayers()) do 
+        if plr ~= lp then 
+            Highlight(plr) 
+        end 
+    end
+end
+
+return ESP_Highlight
